@@ -118,7 +118,7 @@ con una línea más:
 ## Pruebas
 
 ```bash
-npm test          # 32 tests
+npm test          # 35 tests
 npm run typecheck # TypeScript estricto
 ```
 

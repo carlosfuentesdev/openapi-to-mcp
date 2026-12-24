@@ -82,7 +82,9 @@ function buildString(schema: SchemaObject): z.ZodTypeAny {
     case 'url':
       return str.url();
     case 'uuid':
-      return str.uuid();
+      // `guid` y no `uuid`: desde Zod 4, `uuid` exige versión y variante de la
+      // RFC 9562 y rechazaría identificadores que muchas API sí usan.
+      return str.guid();
     default:
       return str;
   }

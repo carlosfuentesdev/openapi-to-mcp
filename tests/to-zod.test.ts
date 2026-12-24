@@ -49,6 +49,39 @@ describe('schemaToZod', () => {
     expect(zod.safeParse({ tag: 'dog' }).success).toBe(false); // falta name
   });
 
+  it('acepta cualquier uuid bien formado, aunque no lleve versión', () => {
+    const zod = zodOf({ type: 'string', format: 'uuid' });
+    expect(zod.safeParse('3f2504e0-4f89-41d3-9a0c-0305e82c3301').success).toBe(true);
+    expect(zod.safeParse('11111111-1111-1111-1111-111111111111').success).toBe(true);
+    expect(zod.safeParse('no-es-un-uuid').success).toBe(false);
+  });
+
+  it('rechaza un entero que JavaScript no puede representar con exactitud', () => {
+    // 2^53 llega ya redondeado: dejarlo pasar pediría otro recurso a la API.
+    const zod = zodOf({ type: 'integer', format: 'int64' });
+    expect(zod.safeParse(Number.MAX_SAFE_INTEGER).success).toBe(true);
+    expect(zod.safeParse(2 ** 53).success).toBe(false);
+  });
+
+  it('combina allOf y deja pasar campos extra salvo que el schema los prohíba', () => {
+    const extra = { name: 'Rex', tag: 'dog', raza: 'galgo' };
+    const abierto = zodOf({
+      allOf: [
+        { $ref: '#/components/schemas/Pet' },
+        { type: 'object', required: ['raza'], properties: { raza: { type: 'string' } } },
+      ],
+    });
+    expect(abierto.safeParse(extra).data).toEqual(extra);
+    expect(abierto.safeParse({ name: 'Rex' }).success).toBe(false); // falta raza
+
+    const cerrado = zodOf({
+      type: 'object',
+      properties: { name: { type: 'string' } },
+      additionalProperties: false,
+    });
+    expect(cerrado.safeParse(extra).success).toBe(false);
+  });
+
   it('valida arrays con restricciones de tamaño', () => {
     const zod = zodOf({ type: 'array', items: { type: 'string' }, minItems: 1 });
     expect(zod.safeParse(['a']).success).toBe(true);
