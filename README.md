@@ -209,7 +209,7 @@ is sub-millisecond — the latency you feel is the underlying API's, not this.
 ## Testing
 
 ```bash
-npm test          # 32 tests
+npm test          # 35 tests
 npm run typecheck # strict TypeScript
 ```
 

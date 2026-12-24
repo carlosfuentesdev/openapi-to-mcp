@@ -35,7 +35,7 @@ export interface McpServer {
 
 const callParamsSchema = z.object({
   name: z.string(),
-  arguments: z.record(z.unknown()).optional(),
+  arguments: z.record(z.string(), z.unknown()).optional(),
 });
 
 /**
@@ -46,7 +46,7 @@ const callParamsSchema = z.object({
 export function createMcpServer(options: McpServerOptions): McpServer {
   const logger = options.logger ?? silentLogger;
   const byName = new Map(options.tools.map((tool) => [tool.name, tool]));
-  const serverInfo = options.serverInfo ?? { name: 'openapi-to-mcp', version: '0.1.0' };
+  const serverInfo = options.serverInfo ?? { name: 'openapi-to-mcp', version: '0.2.0' };
 
   async function handle(message: JsonRpcIncoming): Promise<JsonRpcResponse | null> {
     if (!isRequest(message)) {

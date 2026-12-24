@@ -11,7 +11,7 @@ import { startStdioServer } from './mcp/stdio.js';
 import type { FetchLike } from './http/client.js';
 import type { FormatMode } from './http/format.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 /** Transporte que manda TODO a stderr: stdout queda limpio para el protocolo MCP. */
 const stderrTransport: Transport = {
